@@ -20,6 +20,7 @@ Window {
     property bool browserSpeaking: false
     property string lastReply: ""
     signal circleRequested()
+    onActiveChanged: if (active) bridge.reloadBrowserLinks()
 
     component BrowserButton: Button {
         id: control
@@ -97,7 +98,7 @@ Window {
             workspace.busy = false
             workspace.lastReply = reply
             history.append({ speaker: "Nandi", message: reply })
-            if (workspace.speakReplies && (workspace.visible || bridge.browserCircleActive))
+            if (bridge.browserVoiceAvailable && workspace.speakReplies && (workspace.visible || bridge.browserCircleActive))
                 workspace.browserSpeaking = bridge.readBrowserReply(reply)
         }
         function onBrowserTranscript(text) {
@@ -117,8 +118,8 @@ Window {
         RowLayout {
             Layout.fillWidth: true
             BrowserButton { text: "Collect page links"; enabled: !workspace.busy && !workspace.recording; onClicked: workspace.submit("Collect links") }
-            BrowserButton { text: "Summarize & save"; enabled: !workspace.busy && !workspace.recording; onClicked: workspace.submit("Summarize and save this page") }
-            BrowserButton { text: "Research links"; onClicked: research.open() }
+            BrowserButton { text: "Summarize & save"; visible: bridge.nandiMode !== "browse"; enabled: !workspace.busy && !workspace.recording; onClicked: workspace.submit("Summarize and save this page") }
+            BrowserButton { text: "Research links"; onClicked: { bridge.reloadBrowserLinks(); research.open() } }
         }
         Dialog {
             id: research
@@ -160,6 +161,7 @@ Window {
             BrowserButton { text: "Taskbar"; onClicked: workspace.showMinimized() }
             BrowserButton {
                 text: "Voice circle"
+                visible: bridge.browserVoiceAvailable
                 onClicked: {
                     bridge.setBrowserCircleActive(true)
                     workspace.hide()
@@ -221,7 +223,8 @@ Window {
         }
         Text {
             Layout.fillWidth: true
-            text: bridge.nandiMode === "local" ? "Local · page summaries stay in the local model"
+            text: bridge.nandiMode === "browse" ? "Shared research library"
+                  : bridge.nandiMode === "local" ? "Local · page summaries stay in the local model"
                                               : "Online · page excerpts are sent to the configured Codex provider"
             wrapMode: Text.Wrap
             color: workspace.muted
@@ -276,11 +279,12 @@ Window {
             onAccepted: workspace.send()
         }
         RowLayout {
-            BrowserButton { text: workspace.recording ? "Stop mic" : "Mic"; enabled: !workspace.busy; onClicked: workspace.recording = bridge.toggleBrowserRecording() }
+            BrowserButton { visible: bridge.browserVoiceAvailable; text: workspace.recording ? "Stop mic" : "Mic"; enabled: !workspace.busy; onClicked: workspace.recording = bridge.toggleBrowserRecording() }
             BrowserButton {
-                text: workspace.browserSpeaking && bridge.readAloudBusy ? "Stop voice" : "Read aloud"
-                enabled: workspace.browserSpeaking && bridge.readAloudBusy
-                         || (!!workspace.lastReply && !bridge.readAloudBusy && !workspace.recording)
+                visible: bridge.browserVoiceAvailable
+                text: visible && workspace.browserSpeaking && bridge.readAloudBusy ? "Stop voice" : "Read aloud"
+                enabled: visible && ((workspace.browserSpeaking && bridge.readAloudBusy)
+                         || (!!workspace.lastReply && !bridge.readAloudBusy && !workspace.recording))
                 onClicked: {
                     if (workspace.browserSpeaking && bridge.readAloudBusy) bridge.stopBrowserReply()
                     else workspace.browserSpeaking = bridge.readBrowserReply(workspace.lastReply)
@@ -288,6 +292,7 @@ Window {
             }
             CheckBox {
                 id: speakToggle
+                visible: bridge.browserVoiceAvailable
                 text: "Speak replies"
                 checked: workspace.speakReplies
                 indicator: Rectangle {
