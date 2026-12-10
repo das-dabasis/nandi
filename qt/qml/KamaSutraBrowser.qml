@@ -64,10 +64,8 @@ Window {
         bridge.setBrowserCircleActive(false)
         show()
         raise()
-        if (!busy) {
-            busy = true
-            bridge.sendBrowserRequest("")
-        }
+        requestActivate()
+        address.forceActiveFocus()
     }
 
     function submit(message) {
@@ -83,7 +81,8 @@ Window {
     }
 
     function go() {
-        if (address.text.trim()) submit("open " + address.text.trim())
+        const url = address.text.trim()
+        if (url && submit("open " + url)) bridge.saveBrowserLink(url, linkLabel.text)
     }
 
     ListModel { id: history }
@@ -117,6 +116,46 @@ Window {
         spacing: 12
         RowLayout {
             Layout.fillWidth: true
+            BrowserButton { text: "Collect page links"; enabled: !workspace.busy && !workspace.recording; onClicked: workspace.submit("Collect links") }
+            BrowserButton { text: "Summarize & save"; enabled: !workspace.busy && !workspace.recording; onClicked: workspace.submit("Summarize and save this page") }
+            BrowserButton { text: "Research links"; onClicked: research.open() }
+        }
+        Dialog {
+            id: research
+            anchors.centerIn: parent
+            width: Math.min(workspace.width - 30, 570)
+            height: Math.min(workspace.height - 30, 430)
+            title: "Research links"
+            standardButtons: Dialog.Close
+            contentItem: ListView {
+                clip: true
+                model: bridge.browserLinks
+                delegate: ColumnLayout {
+                    required property var modelData
+                    width: ListView.view.width - 16
+                    Button {
+                        Layout.fillWidth: true
+                        text: modelData.label
+                        enabled: !workspace.busy && !workspace.recording
+                        onClicked: {
+                            address.text = modelData.url
+                            linkLabel.text = modelData.label
+                            research.close()
+                            workspace.go()
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: modelData.summary || "No summary saved yet."
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                    }
+                }
+                ScrollBar.vertical: ScrollBar {}
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
             Text { text: "KamaSutra Browser"; color: workspace.ink; font.pixelSize: 22; font.weight: Font.DemiBold; Layout.fillWidth: true }
             BrowserButton { text: "Taskbar"; onClicked: workspace.showMinimized() }
             BrowserButton {
@@ -135,6 +174,7 @@ Window {
                 objectName: "kamaSutraAddress"
                 Layout.fillWidth: true
                 placeholderText: "Website address"
+                onTextEdited: linkLabel.clear()
                 onAccepted: workspace.go()
             }
             BrowserButton {
@@ -144,6 +184,39 @@ Window {
                 Layout.preferredHeight: address.implicitHeight
                 enabled: !workspace.busy && !workspace.recording && !!address.text.trim()
                 onClicked: workspace.go()
+            }
+            BrowserButton {
+                text: "Open Tor"
+                enabled: !workspace.busy && !workspace.recording
+                onClicked: {
+                    workspace.busy = true
+                    bridge.sendBrowserRequest("")
+                }
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            ComboBox {
+                id: savedLinks
+                Layout.fillWidth: true
+                model: bridge.browserLinks
+                textRole: "label"
+                currentIndex: -1
+                displayText: "Saved links"
+                enabled: count > 0 && !workspace.busy && !workspace.recording
+                onActivated: function(index) {
+                    const link = bridge.browserLinks[index]
+                    address.text = link.url
+                    linkLabel.text = link.label
+                    workspace.go()
+                    currentIndex = -1
+                }
+            }
+            BrowserField {
+                id: linkLabel
+                Layout.fillWidth: true
+                placeholderText: "Link label"
+                onAccepted: workspace.go()
             }
         }
         Text {

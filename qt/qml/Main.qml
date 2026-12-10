@@ -15,6 +15,7 @@ Window {
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
     signal circleRequested()
+    KamaSutraBrowser { id: browserChat; onCircleRequested: win.circleRequested() }
     LeadAlerts { id: leadAlertInbox }
     Connections {
         target: bridge
@@ -345,6 +346,7 @@ Window {
                 IconButton { visible: !win.compact; glyph: "\u2328"; hint: "Live console"; active: win.pane === "console"; onClicked: win.pane = win.pane === "console" ? "" : "console" }
                 IconButton { visible: !win.compact; glyph: "◷"; hint: "History"; active: win.pane === "history"; onClicked: win.pane = win.pane === "history" ? "" : "history" }
                 IconButton { visible: !win.compact; objectName: "projectIntegrationsButton"; glyph: "▤"; hint: "Project Integrations"; active: win.pane === "projects"; onClicked: win.pane = win.pane === "projects" ? "" : "projects" }
+                IconButton { width: win.compact ? 32 : 38; objectName: "browserChatShortcut"; glyph: "\u25ce"; hint: "Open KamaSutra Browser Chat"; active: browserChat.visible; onClicked: browserChat.start() }
                 IconButton { visible: !win.compact && bridge.tradingAvailable; objectName: "kuberasTradingButton"; glyph: "↗"; hint: "Kuberas Lotus Trading"; active: win.pane === "trading"; onClicked: win.pane = win.pane === "trading" ? "" : "trading" }
                 IconButton { objectName: "allToolsButton"; width: win.compact ? 32 : 38; glyph: "⋯"; hint: "All tools"; active: win.pane === "navigation"; onClicked: win.pane = win.pane === "navigation" ? "" : "navigation" }
                 IconButton { visible: !win.compact; glyph: "◇"; hint: "Memory"; active: win.pane === "memory"; onClicked: win.pane = win.pane === "memory" ? "" : "memory" }
@@ -1177,7 +1179,7 @@ Window {
                     onDevelopmentRequested: { win.developmentView = true; win.pane = "" }
                 }
                 ProjectIntegrationsView {
-                    onBrowserCircleRequested: win.circleRequested()
+                    onBrowserRequested: browserChat.start()
                     visible: win.pane === "projects"
                     anchors.fill: parent
                     anchors.leftMargin: 22; anchors.rightMargin: 22

@@ -1,15 +1,42 @@
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from genie_assistant.tor_browser.workspace import BrowserWorkspace
 
 
 class BrowserWorkspaceTests(unittest.TestCase):
+    def test_reuses_surviving_tab_when_selected_tab_closes(self):
+        from selenium.common.exceptions import NoSuchWindowException
+
+        self.driver.window_handles = ["remaining"]
+        self.driver.current_window_handle = "closed"
+        self.driver.get.side_effect = [NoSuchWindowException(), None]
+        with patch("genie_assistant.tor_browser.workspace.start_browser") as start:
+            self.assertEqual(self.workspace.reply("open example.org", None, "en"), "Opened example.org.")
+            start.assert_not_called()
+        self.driver.switch_to.window.assert_called_once_with("remaining")
+
+    def test_go_reopens_closed_browser_after_validating_address(self):
+        self.workspace.driver = None
+        with patch("genie_assistant.tor_browser.workspace.start_browser", return_value=self.driver) as start:
+            self.workspace.reply("open unknownsite", None, "en")
+            start.assert_not_called()
+            self.assertEqual(self.workspace.reply("open example.org", None, "en"), "Opened example.org.")
+        self.driver.get.assert_called_once_with("https://example.org")
+
     def setUp(self):
         self.workspace = BrowserWorkspace()
+        readiness = patch.object(self.workspace, "_wait_for_connection", return_value=True)
+        self.ready = readiness.start()
+        self.addCleanup(readiness.stop)
         self.driver = self.workspace.driver = Mock()
         self.driver.execute_script.return_value = ["Library", "Search the book catalog"]
+
+    def test_navigation_waits_for_tor(self):
+        self.ready.return_value = False
+        self.assertIn("still connecting", self.workspace.reply("open example.org", None, "en"))
+        self.driver.get.assert_not_called()
 
     def test_summary_uses_visible_text_and_local_provider(self):
         provider = Mock()

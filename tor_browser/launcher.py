@@ -30,7 +30,8 @@ def browser_files(root: Path) -> tuple[Path, Path]:
     return binary, profile
 
 
-def onion_reachable(proxy_host: str, proxy_port: int, timeout: float = 5) -> bool:
+def onion_reachable(proxy_host: str, proxy_port: int, timeout: float = 5,
+                    *, destination: str = ONION_HOST, port: int = 80) -> bool:
     """Ask Tor's SOCKS proxy to connect; send no HTTP request or site data."""
     def receive(sock: socket.socket, count: int) -> bytes:
         data = b""
@@ -47,8 +48,8 @@ def onion_reachable(proxy_host: str, proxy_port: int, timeout: float = 5) -> boo
             sock.sendall(b"\x05\x01\x00")
             if receive(sock, 2) != b"\x05\x00":
                 return False
-            host = ONION_HOST.encode("ascii")
-            sock.sendall(b"\x05\x01\x00\x03" + bytes([len(host)]) + host + (80).to_bytes(2, "big"))
+            host = destination.encode("ascii")
+            sock.sendall(b"\x05\x01\x00\x03" + bytes([len(host)]) + host + port.to_bytes(2, "big"))
             reply = receive(sock, 4)
             return len(reply) == 4 and reply[0] == 5 and reply[1] == 0
     except (OSError, TimeoutError):

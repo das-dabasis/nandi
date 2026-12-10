@@ -500,6 +500,25 @@ class QtInterfaceTests(unittest.TestCase):
         service.set_enabled.assert_called_once_with(False)
         window.close()
 
+    def test_browser_link_label_is_saved_and_updated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "browser_links.json"
+            self.bridge._browser_links_path = path
+            self.bridge._browser_links = []
+            url = "https://example.org/"
+            self.assertTrue(self.bridge.saveBrowserLink(url, "Reference library"))
+            self.assertTrue(self.bridge.saveBrowserLink(url, ""))
+            self.assertEqual(self.bridge.browserLinks, [{"url": url, "label": "Reference library"}])
+            self.assertTrue(self.bridge.saveBrowserLink(url, "Library"))
+            self.assertIn('"label": "Library"', path.read_text(encoding="utf-8"))
+            found = {"url": "https://example.net/", "label": "Index", "summary": "Listed on Reference."}
+            self.bridge._handle_event("browser_links_collected", [found, found])
+            self.assertEqual(self.bridge.browserLinks[0], found)
+            self.assertEqual(len(self.bridge.browserLinks), 2)
+            self.bridge._handle_event("browser_summary_saved", (found["url"], "Other title", "A public index."))
+            self.assertEqual(self.bridge.browserLinks[0]["label"], "Index")
+            self.assertEqual(self.bridge.browserLinks[0]["summary"], "A public index.")
+
     def test_project_integrations_view_shows_running_and_catalog_projects(self):
         from unittest.mock import Mock
         if os.getenv("GENIE_PROJECTS_PREVIEW"):

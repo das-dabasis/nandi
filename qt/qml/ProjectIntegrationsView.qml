@@ -21,8 +21,7 @@ ColumnLayout {
     }
     signal developmentRequested()
     signal tradingRequested()
-    signal browserCircleRequested()
-    KamaSutraBrowser { id: kamaSutraBrowser; onCircleRequested: view.browserCircleRequested() }
+    signal browserRequested()
     onVisibleChanged: if (visible) { bridge.refreshDevelopmentProjects(); ensureSelection() }
     Connections {
         target: bridge
@@ -246,7 +245,7 @@ ColumnLayout {
                     text: "Open Browser"
                     objectName: "openKamaSutraBrowser"
                     visible: !!view.selectedProject && view.selectedProject.name === "KamaSutra"
-                    onClicked: kamaSutraBrowser.start()
+                    onClicked: view.browserRequested()
                 }
                 Text { visible: !!view.selectedProject && view.selectedProject.connected; text: "Recent activity"; color: "#e5f1ec"; font.pixelSize: 16 }
                 Repeater {
