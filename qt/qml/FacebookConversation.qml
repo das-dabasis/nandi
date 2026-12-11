@@ -74,7 +74,7 @@ Popup {
             id: thread; objectName: "facebookConversationMessages"
             Layout.fillWidth: true; Layout.fillHeight: true
             clip: true; spacing: 12; model: conversation.history.messages || []
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: NandiScrollBar {}
             delegate: Item {
                 required property var modelData
                 width: thread.width; height: bubble.height

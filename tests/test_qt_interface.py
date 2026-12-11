@@ -518,6 +518,12 @@ class QtInterfaceTests(unittest.TestCase):
             self.bridge._handle_event("browser_summary_saved", (found["url"], "Other title", "A public index."))
             self.assertEqual(self.bridge.browserLinks[0]["label"], "Index")
             self.assertEqual(self.bridge.browserLinks[0]["summary"], "A public index.")
+            replies = []
+            self.bridge.browserReply.connect(replies.append)
+            with patch.object(self.bridge._browser_workspace, "reply") as browser:
+                self.bridge.sendBrowserRequest("Saved research: https://example.net/")
+                self.assertIn("A public index.", replies[-1])
+                browser.assert_not_called()
 
     def test_project_integrations_view_shows_running_and_catalog_projects(self):
         from unittest.mock import Mock

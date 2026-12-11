@@ -100,8 +100,8 @@ Popup {
             onHeightChanged: if (journey.visible) Qt.callLater(journey.centerCurrent)
             anchors.fill: parent; anchors.margins: 1; clip: true
             boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-            ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AsNeeded }
+            ScrollBar.vertical: NandiScrollBar { policy: ScrollBar.AsNeeded }
+            ScrollBar.horizontal: NandiScrollBar { policy: ScrollBar.AsNeeded }
 
             contentWidth: 2050 * journey.zoom; contentHeight: 1080 * journey.zoom
             Item {

@@ -147,7 +147,18 @@ class TurnOrchestrator:
                 else None
             )
             business_reply = self._business_control.respond(user_text) if self._business_control and not development_mode else None
-            if business_reply is not None:
+            from ..services.mailbox import mailbox_reply
+            mail_reply = mailbox_reply(user_text) if not development_mode else None
+            if mail_reply is not None:
+                from .response_router import RouteDecision
+
+                decision = RouteDecision(
+                    response_source="tool_action", answer_text=mail_reply,
+                    answer_language=language, confidence_score=1.0, memory_hits=(),
+                    local_model_used=None, cloud_model_used=None, tool_result=None,
+                    metadata={"source": "mailbox"},
+                )
+            elif business_reply is not None:
                 from .response_router import RouteDecision
                 decision = RouteDecision(response_source="tool_action", answer_text=business_reply,
                     answer_language=language, confidence_score=1.0, memory_hits=(), local_model_used=None,

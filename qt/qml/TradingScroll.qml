@@ -8,7 +8,7 @@ ScrollView {
     clip: true
     contentWidth: availableWidth
     ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-    ScrollBar.vertical: ScrollBar {
+    ScrollBar.vertical: NandiScrollBar {
         objectName: "tradingVerticalScrollBar"
         policy: ScrollBar.AlwaysOn
         interactive: true
@@ -16,10 +16,6 @@ ScrollView {
         x: scroll.width-width
         y: scroll.topPadding
         height: scroll.availableHeight
-        contentItem: Rectangle {
-            implicitWidth: 8; implicitHeight: 36; radius: 4
-            color: parent.pressed ? "#9ff3dc" : parent.hovered ? "#79e2ca" : "#52776b"
-        }
-        background: Rectangle { color: "#132322"; radius: 5 }
+
     }
 }

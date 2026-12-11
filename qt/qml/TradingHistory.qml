@@ -44,6 +44,6 @@ ColumnLayout {
             Text { id: details; anchors.fill: parent; anchors.margins: 11; color: "#bdd3ca"; wrapMode: Text.Wrap; font.pixelSize: 12
                 text: page.eventView ? (modelData.detector || "Event")+" · "+(modelData.timeframe || "")+" · "+(modelData.direction || "Neutral")+"\nScore: "+(modelData.score===undefined ? modelData.event_score : modelData.score)+" · Confidence: "+modelData.confidence+"\nAvailable: "+new Date(modelData.available_from_ms).toLocaleString()+"\n"+(modelData.payload_json || "") : new Date(modelData.time).toLocaleString()+"  ·  O "+modelData.open+"  H "+modelData.high+"  L "+modelData.low+"  C "+modelData.close+"  V "+modelData.volume }
         }
-        ScrollBar.vertical: ScrollBar {}
+        ScrollBar.vertical: NandiScrollBar {}
     }
 }

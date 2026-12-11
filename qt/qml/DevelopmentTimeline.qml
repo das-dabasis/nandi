@@ -4,12 +4,26 @@ import QtQuick.Controls
 ListView {
     id: timeline
     property bool followLatest: true
+    property bool autoFollow: true
     readonly property int scrollbarGutter: 16
 
     boundsBehavior: Flickable.StopAtBounds
     interactive: true
+    activeFocusOnTab: true
+    keyNavigationEnabled: false
 
-    ScrollBar.vertical: ScrollBar {
+    function scrollBy(delta) {
+        const top = originY
+        const bottom = top + Math.max(0, contentHeight - height)
+        contentY = Math.max(top, Math.min(bottom, contentY + delta))
+        followLatest = contentY >= bottom - 2
+    }
+
+    Keys.onUpPressed: scrollBy(-40)
+    Keys.onDownPressed: scrollBy(40)
+    TapHandler { onTapped: timeline.forceActiveFocus() }
+
+    ScrollBar.vertical: NandiScrollBar {
         id: scrollbar
         policy: ScrollBar.AlwaysOn
         width: timeline.scrollbarGutter
@@ -22,7 +36,7 @@ ListView {
     onMovementEnded: followLatest = atYEnd
     onCountChanged: {
         if (count === 0) followLatest = true
-        if (followLatest)
+        if (autoFollow && followLatest)
             Qt.callLater(function() {
                 if (timeline.followLatest && !timeline.moving && !scrollbar.pressed)
                     timeline.positionViewAtEnd()
@@ -33,10 +47,7 @@ ListView {
         target: null
         onWheel: function(event) {
             let delta = event.pixelDelta.y || event.angleDelta.y / 3
-            let top = timeline.originY
-            let bottom = top + Math.max(0, timeline.contentHeight - timeline.height)
-            timeline.contentY = Math.max(top, Math.min(bottom, timeline.contentY - delta))
-            timeline.followLatest = timeline.contentY >= bottom - 2
+            timeline.scrollBy(-delta)
             event.accepted = true
         }
     }

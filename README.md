@@ -1,5 +1,12 @@
 # Nandi (নন্দী)
 
+For mailbox checks, set `NANDI_MAIL_HOST`, `NANDI_MAIL_ACCOUNT`, and
+`NANDI_MAIL_APP_PASSWORD` in Nandi’s private `.env` and restart. Use an
+account that supports IMAP app passwords. In regular text or voice chat, say
+**Check my mail**, **Show unread mail**, or **Read my latest email**. These
+commands leave unread status intact and use no model tokens. The results
+appear in your normal chat history.
+
 **Fulfill the desire. Cultivate the wisdom.**
 
 Nandi is a personal AI assistant focused on understanding human intentions and

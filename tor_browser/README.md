@@ -1,5 +1,18 @@
 # Tor Browser page launcher
 
+For batch research, set `NANDI_RESEARCH_SITES` to comma-separated HTTPS
+origins in Nandi's private `.env` and restart. Save links from those sites,
+then choose **Research saved pages** in Nandi. It processes up to 15 pending
+pages per run and records summaries in Research links. Pages with visible
+sign-in forms or load errors are skipped so the remaining pages can continue.
+
+For saved sign-in, open the HTTPS site and choose **Save login**, then use
+**Sign in** on its form. Credentials are matched to the exact site where they
+were saved. No additional site allowlist is needed.
+Selenium fills and submits the form. Saved usernames and passwords are stored
+as plain text in a separate local database under Nandi's data directory. Anyone
+with access to that file can read them. Register directly on the site if needed.
+
 In Nandi, select **KamaSutra** under **Project Integrations** and click
 **Open Browser**. Connect in the Tor window if prompted. In the separate Nandi
 window, ask what the current page is about, or enter a request such as

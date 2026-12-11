@@ -18,6 +18,12 @@ Window {
     signal minimizeRequested()
     signal quitRequested()
 
+    function expand() {
+        const browserActive = bridge.browserCircleActive
+        expandRequested()
+        if (browserActive) bridge.restoreBrowserWindow()
+    }
+
     onVisibleChanged: {
         if (!visible && !bridge.developmentBusy)
             bridge.clearMinimizedDevelopmentStatus()
@@ -74,7 +80,30 @@ Window {
         phase: bridge.state
         inputLevel: bridge.level
         developmentActive: bridge.developmentBusy
-        onActivated: circle.expandRequested()
+        onActivated: {
+            if (bridge.browserCircleActive) bridge.toggleBrowserRecording()
+            else circle.expand()
+        }
+    }
+
+    Rectangle {
+        visible: bridge.browserCircleActive
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 29
+        width: browsingLabel.implicitWidth + 18
+        height: 24
+        radius: 12
+        color: "#15332b"
+        border.color: "#4b9b8b"
+        Text {
+            id: browsingLabel
+            anchors.centerIn: parent
+            text: "Private Browsing"
+            color: "#e5f1ec"
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+        }
     }
 
     Timer {
@@ -320,7 +349,7 @@ Window {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: circle.expandRequested()
+            onClicked: circle.expand()
         }
         ToolTip.visible: expandMouse.containsMouse
         ToolTip.text: "Expand Nandi"
@@ -330,9 +359,9 @@ Window {
     Menu {
         id: companionMenu
         MenuItem { text: "Start / stop browser mic"; visible: bridge.browserCircleActive; onTriggered: bridge.toggleBrowserRecording() }
-        MenuItem { text: "Open browser chat"; visible: bridge.browserCircleActive; onTriggered: { circle.expandRequested(); bridge.restoreBrowserWindow() } }
+        MenuItem { text: "Open browser chat"; visible: bridge.browserCircleActive; onTriggered: circle.expand() }
         MenuItem { text: "Stop browser voice"; visible: bridge.browserCircleActive; onTriggered: bridge.stopBrowserReply() }
-        MenuItem { text: "Expand Nandi"; onTriggered: circle.expandRequested() }
+        MenuItem { text: "Expand Nandi"; visible: !bridge.browserCircleActive; onTriggered: circle.expand() }
         MenuItem { text: "Minimize to taskbar"; onTriggered: circle.minimizeRequested() }
         MenuItem { text: "End voice"; enabled: bridge.voiceActive; onTriggered: bridge.toggleVoice() }
         MenuSeparator {}

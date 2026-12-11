@@ -236,7 +236,7 @@ Item {
         background: Rectangle { color: "#1b2929"; radius: 7; border.color: "#4a675b" }
         contentItem: ScrollView {
             clip: true
-            ScrollBar.vertical.policy: ScrollBar.AsNeeded
+            ScrollBar.vertical: NandiScrollBar {}
             Column {
                 width: projectList.availableWidth
                 spacing: 4
@@ -635,7 +635,7 @@ Item {
                 objectName: "developmentRequestScroll"
                 anchors.fill: parent; anchors.margins: 8
                 clip: true
-                ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                ScrollBar.vertical: NandiScrollBar {}
                 TextArea {
                     id: requestInput
                     objectName: "developmentRequestInput"

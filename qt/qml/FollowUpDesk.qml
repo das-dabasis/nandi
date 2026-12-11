@@ -69,7 +69,7 @@ Popup {
         }
         ListView {
             id:contacts; objectName:"followUpContacts"; Layout.fillWidth:true; Layout.fillHeight:true; Layout.minimumHeight:70
-            clip:true; spacing:8; model:desk.filtered(); ScrollBar.vertical:ScrollBar {}
+            clip:true; spacing:8; model:desk.filtered(); ScrollBar.vertical:NandiScrollBar {}
             delegate: Rectangle {
                 required property var modelData
                 width:contacts.width; height:contactInfo.implicitHeight+24; radius:10

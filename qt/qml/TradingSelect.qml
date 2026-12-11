@@ -11,7 +11,7 @@ ComboBox {
         background: Rectangle { color: parent.highlighted ? "#285c50" : "#142321" }
     }
     popup: Popup { y: select.height+3; width: select.width; padding: 4; implicitHeight: Math.min(contentItem.implicitHeight+8,300)
-        contentItem: ListView { clip: true; implicitHeight: contentHeight; model: select.popup.visible ? select.delegateModel : null; currentIndex: select.highlightedIndex; ScrollBar.vertical: ScrollBar {} }
+        contentItem: ListView { clip: true; implicitHeight: contentHeight; model: select.popup.visible ? select.delegateModel : null; currentIndex: select.highlightedIndex; ScrollBar.vertical: NandiScrollBar {} }
         background: Rectangle { color: "#142321"; radius: 6; border.color: "#3c554c" }
     }
 }

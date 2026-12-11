@@ -248,7 +248,7 @@ TradingScroll {
                 }
                 MouseArea { anchors.fill: parent; onClicked: page.selectIndex(parent.index) }
             }
-            ScrollBar.horizontal: ScrollBar { policy: ScrollBar.AlwaysOn }
+            ScrollBar.horizontal: NandiScrollBar { policy: ScrollBar.AlwaysOn }
             Text { anchors.fill: parent; visible: !page.rows.length; text: "No decisions in this view."; color: "#89a39d" }
         }
     }
@@ -263,7 +263,7 @@ TradingScroll {
             background: Rectangle { color: "#142624"; radius: 10; border.color: "#38584f" }
             Layout.fillWidth: true; Layout.fillHeight: true; Layout.minimumHeight: page.width < 760 ? 150 : 180
             contentWidth: availableWidth; contentHeight: evidenceText.implicitHeight + 12
-            ScrollBar.vertical.policy: ScrollBar.AlwaysOn
+            ScrollBar.vertical: NandiScrollBar { policy: ScrollBar.AlwaysOn }
             clip: true
             TextEdit {
                 id: evidenceText
@@ -338,7 +338,7 @@ TradingScroll {
                 padding: 16
                 background: Rectangle { color: "#142624"; radius: 10; border.color: "#38584f" }
                 contentWidth: availableWidth; contentHeight: reviewText.implicitHeight + 12
-                ScrollBar.vertical.policy: ScrollBar.AlwaysOn
+                ScrollBar.vertical: NandiScrollBar { policy: ScrollBar.AlwaysOn }
                 TextEdit { id: reviewText; objectName: "qtDecisionReviewResult"; width: reviewScroll.availableWidth; readOnly: true; selectByMouse: true
                     wrapMode: TextEdit.Wrap; textFormat: TextEdit.PlainText; color: "#bdd3ca"; font.pixelSize: 13
                     text: page.reviewDetails()

@@ -1691,6 +1691,7 @@ class GenieBridge(BrowserBridge):
 
     @Slot(str, result=bool)
     def readBrowserReply(self, message: str) -> bool:
+        message = re.sub(r"https?://[^\s<>]+|\b[a-z0-9.-]+\.onion\b", "a link", message, flags=re.I)
         if self._read_aloud_busy:
             return False
         cancellation = threading.Event()

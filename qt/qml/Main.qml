@@ -476,7 +476,7 @@ Window {
                     onClicked: bridge.stopReplay()
                 }
             }
-            ListView {
+            DevelopmentTimeline {
                 id: messageList
                 anchors.left: parent.left; anchors.right: parent.right
                 anchors.top: bridge.replayActive ? replayBar.bottom : chatTitleBar.bottom
@@ -486,11 +486,10 @@ Window {
                 model: bridge.messages
                 spacing: 13
                 clip: true
-                onCountChanged: Qt.callLater(function() { messageList.positionViewAtEnd() })
                 delegate: Column {
                     required property var modelData
                     required property int index
-                    width: ListView.view.width
+                    width: ListView.view.width - messageList.scrollbarGutter
                     spacing: 5
                     Row {
                         height: 28
@@ -565,7 +564,7 @@ Window {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 7
                     clip: true
-                    ScrollBar.vertical.policy: ScrollBar.AsNeeded
+                    ScrollBar.vertical: NandiScrollBar {}
                     TextArea {
                         id: input
                         objectName: "mainChatInput"

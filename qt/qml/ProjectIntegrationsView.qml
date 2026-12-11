@@ -128,7 +128,7 @@ ColumnLayout {
                     }
                 }
             }
-            ScrollBar.vertical: ScrollBar {
+            ScrollBar.vertical: NandiScrollBar {
                 objectName: "integratedProjectsScrollBar"
                 policy: ScrollBar.AlwaysOn
             }
